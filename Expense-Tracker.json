@@ -1,0 +1,257 @@
+{
+  "name": "Expense-Tracker",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {
+          "allowFileUploads": false
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        608,
+        512
+      ],
+      "id": "415f1a3c-9326-4620-86f2-0e8a975df13f",
+      "name": "When chat message received",
+      "webhookId": "b075297d-66db-4c27-be9e-968e565a82f0"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-5-mini"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        736,
+        736
+      ],
+      "id": "d2f02033-69c1-47ca-92d6-ec590f2066a1",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "RRPQ7yHQof1LyJbo",
+          "name": "n8n free OpenAI API credits"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "=Analyze the user input and classify the fields below:\n-credit/debit\n-type of expense\n-amount\n-total\n when is is debit subtract from the total amount and when it is credit add it to the total amount \nonce you come up with fields add the latest output fields to the google sheeth\nif the total becomes less than 5000 send an email to the user alerting them about the low balance\n\nuser input is : {{ $json.chatInput }}"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        816,
+        512
+      ],
+      "id": "ddcea5c5-94bf-4dcd-a7e3-ca9d2a033615",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "contextWindowLength": 10
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        832,
+        720
+      ],
+      "id": "f8cbb9b6-d286-4e6d-8f3b-65be40b85753",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "18U7U8N_3kMHrlus81olP_TgiYck59ZMBENYYaQsV8NQ",
+          "mode": "list",
+          "cachedResultName": "my-expense-tracker",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/18U7U8N_3kMHrlus81olP_TgiYck59ZMBENYYaQsV8NQ/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/18U7U8N_3kMHrlus81olP_TgiYck59ZMBENYYaQsV8NQ/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "credit/debit": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('credit_debit', ``, 'string') }}",
+            "Type of expense ": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Type_of_expense_', ``, 'string') }}",
+            "amount": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('amount', ``, 'string') }}",
+            "total": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('total', ``, 'string') }}"
+          },
+          "matchingColumns": [
+            "credit/debit"
+          ],
+          "schema": [
+            {
+              "id": "credit/debit",
+              "displayName": "credit/debit",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Type of expense ",
+              "displayName": "Type of expense ",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "amount",
+              "displayName": "amount",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "total",
+              "displayName": "total",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        976,
+        720
+      ],
+      "id": "d4189feb-0b90-452b-9794-ea41e14c0f5c",
+      "name": "Append or update row in sheet in Google Sheets",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "W7q4bfgtHpRsrrh2",
+          "name": "Google Sheets OAuth2 API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "komalsj112@gmail.com",
+        "subject": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Subject', ``, 'string') }}",
+        "message": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Message', ``, 'string') }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmailTool",
+      "typeVersion": 2.2,
+      "position": [
+        1072,
+        679.5
+      ],
+      "id": "d65c9d35-85cc-44a2-84fd-c5629f58c8f7",
+      "name": "Send a message in Gmail",
+      "webhookId": "2853a3f5-ccd7-4c65-981a-c9c74d4499a0",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "WfSc8ZWtbDaYRIe4",
+          "name": "Gmail OAuth2 API"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append or update row in sheet in Google Sheets": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a message in Gmail": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "4e122577-3f09-41a0-aea8-2e7b8070041c",
+  "meta": {
+    "templateId": "6270",
+    "templateCredsSetupCompleted": true,
+    "instanceId": "1b36cd23001ef6856b22af2c13f082b66db51619f6fe6d1a6f7eb9f8691870be"
+  },
+  "id": "zPWDT3WmRihmTiYi",
+  "tags": []
+}
